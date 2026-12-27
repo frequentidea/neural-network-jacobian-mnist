@@ -177,5 +177,5 @@ plt.colorbar(im, fraction=0.046, pad=0.04, label="Sensitivity")
 
 plt.title("Class 7 Jacobian Overlay")
 plt.axis("off")
-plt.axis("off")
+plt.savefig("heatmap.png", dpi=150, bbox_inches="tight")
 plt.show()
