@@ -1,36 +1,33 @@
-# neural-network-jacobian-mnist
-A NumPy based neural network train on MNIST, with visualizations of the Jacobian for individual examples.
+# Neural Network Jacobian on MNIST
 
+Which pixels make a neural network think a digit is a 7? This project trains a small network on MNIST and draws the answer on top of the image.
 
-# MNIST Neural Network Jacobian Visualization
+The network, its training and the Jacobian are written from scratch in NumPy.
 
-## Programming Language
-- **Python**
+![Heatmap of pixel sensitivity over a handwritten 7](heatmap.png)
 
-## Purpose of the Code
-The purpose of this project is to provide a clearer understanding of which input features a neural network uses when classifying an image. A fully connected neural network is implemented from scratch using NumPy to maximize transparency and avoid reliance on high-level frameworks. The Jacobian of the network output with respect to the input is then computed and visualized as a heatmap overlaid on an example MNIST image, giving insight into which regions of the input most influence the model’s classification.
+**Red** pixels push the network towards "7" when they get brighter. **Blue** pixels push it away.
 
-## Project Scale
-- **Classes**
-  - 1 class (`DeepNeuralNetwork`)
-    - 1 constructor
-    - 6 member functions
-- **Helper functions**
-  - 5 standalone helper functions
-- **Total lines of code**
-  -  181 lines
+## How it works
 
-## Object-Oriented Programming Concepts
-- Encapsulation
-- Abstraction
+1. A fully connected network (784 → 128 → 64 → 10, ReLU and softmax) is trained with mini-batch gradient descent.
+2. For one test image, the gradient of each output probability is propagated back to the input pixels. This gives the Jacobian, a 10 × 784 matrix.
+3. The row for class 7 is reshaped to 28 × 28 and drawn over the digit as a heatmap.
 
-## Data Structures Used
-- NumPy arrays
-- Python lists
-- Tuples
-- File objects
-- Primitive data types (strings, integers, floats)
+## Run it
 
-## Algorithms and Notable Implementations
-This script uses matrix-based data structures (2D NumPy arrays) to compute the forward pass and backpropagation steps of a neural network. It implements the backpropagation algorithm with stochastic gradient descent to train the model, and then reuses backpropagation to compute the Jacobian of the network output with respect to the input. 
+```bash
+pip install numpy matplotlib tensorflow
+python nn.py
+```
 
+The first run downloads MNIST, trains for 10 epochs and saves the weights to `mnist_dnn.pkl`. Later runs load the saved weights. Delete that file to train again.
+
+TensorFlow is only used to download the dataset.
+
+To look at another digit, change `X_test[0]` (the image) and `J[7]` (the class) near the end of `nn.py`.
+
+## Limits
+
+- The heatmap explains one image at a time, not the network as a whole.
+- It shows how sensitive the output is to small pixel changes, which isn't the same as how important each pixel is.
